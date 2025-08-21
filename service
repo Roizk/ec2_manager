@@ -1,0 +1,23 @@
+[Unit]
+Description=EC2 Management Backend
+After=network.target
+
+[Service]
+Type=notify
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/ec2-manager
+Environment=PYTHONPATH=/home/ubuntu/ec2-manager
+Environment=FLASK_APP=app.py
+Environment=FLASK_ENV=production
+EnvironmentFile=/home/ubuntu/ec2-manager/.env
+ExecStart=/home/ubuntu/ec2-manager/venv/bin/gunicorn --bind 0.0.0.0:5000 --workers 4 --timeout 120 --access-logfile /var/log/ec2-manager-access.log --error-logfile /var/log/ec2-manager-error.log app:app
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+TimeoutStopSec=30
+PrivateTmp=true
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
